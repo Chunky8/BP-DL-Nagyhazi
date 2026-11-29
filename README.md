@@ -52,58 +52,96 @@ Importantly, these extensions were not part of the original project objective. T
 
 ---
 
-## 3. Results Summary
+### 3.1 QM9 Benchmark
 
-* Technical notes: *
-*All held-out test metrics, OOD benchmarks, Nicotine `NVT` MD, and Metoprolol 100-conformer screening results below were produced under strict deterministic CUDA execution (`torch.use_deterministic_algorithms(True)`) with exact IEEE `float32` precision (`allow_tf32 = False`) and are directly reproduced in `[L]` Load mode. Historical training-epoch milestones (e.g., `7.52 meV` Val at Ep 189, `12.67 meV` Stage-1/2 Val, `FiLM` Ep 255/275, `CCSD(T)` `120.92 meV` Val at Ep 198/223) and the two additional interactive Section 33.2 MD runs (Aspirin `NVE`, Fluoxetine `NVT`) were recorded during the original `[T]` training and interactive sessions.*
+Dataset split: 104,664 training, 13,083 validation, and 13,084 test molecules.
 
-### 3.1 In-Distribution QM9 Benchmark (`104,664` Train / `13,083` Val / `13,084` Test)
-| Model | Parameters | Held-Out Test MAE | Test RMSE | $R^2$ | vs. OLS Baseline (`867.95 meV`) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Empirical OLS Stoichiometric Baseline | `5` | `867.95 meV` | — | — | `1.0x` |
-| **Single-Head `EquivariantVectorScalarGNN`** | `809,572` | **`7.79 meV`** | **`26.38 meV`** | **`0.99942`** | **`111.4x` better** *(5.6× below 43.36 meV chem. acc.)* |
-| **3-Head `MultiFidelityEquivariantGNN` (Head 0)** | `876,204` | **`13.04 meV`** | — | — | **`66.6x` better** *(3.3× below chem. acc.)* |
-| **`FiLM` 3-Head Multi-Fidelity GNN (Head 0)** | `879,276` | **`11.73 meV`** | — | — | **`74.0x` better** *(3.7× below chem. acc.)* |
-| **4-Head `CCSD(T)/CBS` Multi-Fidelity GNN (Head 0)** | `913,616` | **`11.73 meV`** | — | — | **Bit-for-bit identical (`0.00e+00` drift)** |
+| Model | Parameters | Test MAE | Test RMSE | R² |
+|---|---:|---:|---:|---:|
+| OLS stoichiometric baseline | 5 | 867.95 meV | — | — |
+| Single-head equivariant GNN | 809,572 | **7.79 meV** | **26.38 meV** | **0.99942** |
+| 3-head multi-fidelity GNN (Head 0) | 876,204 | 13.04 meV | — | — |
+| FiLM 3-head multi-fidelity GNN (Head 0) | 879,276 | **11.73 meV** | — | — |
+| 4-head CCSD(T)/CBS GNN (Head 0) | 913,616 | **11.73 meV** | — | — |
 
-### 3.2 Full DFT Progression (`Single-Head QM9` $\to$ `3-Head MF` $\to$ `FiLM + ANI-1x`)
-All large-molecule OOD benchmarks (`Salicylic Acid` 10 heavy, `Aspirin` 13 heavy, `Azobenzene` 14 heavy, and `COMP6 Tripeptides` 41–66 atoms) are **100% unseen across all stages and heads** (every training geometry strictly satisfies $N_{\mathrm{heavy}} \le 9$). For `ISO17 test_other.db` ($N_{\mathrm{heavy}} = 9$), all $500\text{ K}$ PBE+vdW trajectories and forces are **100% unseen**, though because ISO17's 129 $\text{C}_7\text{O}_2\text{H}_{10}$ isomers were originally drawn from QM9 and QM9 was split randomly `80/10/10`, $\sim 80\%$ of those 26 isomers had their $0\text{ K}$ B3LYP equilibrium structures in QM9 `train_idx` (`Head 0`); similarly, the 4 small MD17 molecules ($N_{\mathrm{heavy}} \le 8$) sit inside QM9's $0\text{ K}$ equilibrium space while their $500\text{ K}$ PBE+vdW trajectories are unseen by `Single-Head QM9`. *Note on MD17 evaluation windows: for the 3 large OOD molecules (`Salicylic Acid`, `Aspirin` [`303.6 meV / 1.035 eV/Å`], `Azobenzene`), all three generations are evaluated on the exact same `150` frames (`[0%–100%]`, Section 14; Section 12's separate `300`-frame Aspirin stress test yields `296.83 meV / 1.0392 eV/Å`). For the 4 small MD17 molecules (`Ethanol`, `Malonaldehyde`, `Toluene`, `Uracil`), `Single-Head QM9` uses `150` frames across `[0%–100%]` (zero-shot) whereas `3-Head MF` and `FiLM` trained on chronological `[0%–80%]` and are evaluated in-distribution on `150` frames from the held-out `[90%–100%]` block (so their frames are not a 1-to-1 match with `Single-Head QM9`).*
+The single-head model achieves a test MAE of 7.79 meV, approximately 111 times lower than the OLS baseline.
 
-| Benchmark (Regime) | Head | $\Delta E$ MAE [meV] *(QM9 $\to$ `3-Head MF` $\to$ `FiLM`)* | Force MAE [eV/Å] *(QM9 $\to$ `3-Head MF` $\to$ `FiLM`)* | Force Cos Sim *(`3-Head MF` $\to$ `FiLM`)* |
-| :--- | :---: | :---: | :---: | :---: |
-| **QM9 Held-Out Test** *(In-Dist., B3LYP)* | `H0` | `7.79` $\to$ `13.04` $\to$ **`11.73`** | N/A ($0\text{ K}$ min.) | N/A |
-| **MD17 Ethanol** *(QM9 ZS $\to$ ID 90–100%)* | `H1` | `150.8` $\to$ `8.7` $\to$ **`6.9`** | `0.910` $\to$ `0.021` $\to$ **`0.016`** | `0.999` $\to$ **`1.000`** |
-| **MD17 Malonaldehyde** *(QM9 ZS $\to$ ID 90–100%)* | `H1` | `212.6` $\to$ `12.5` $\to$ **`10.9`** | `0.959` $\to$ `0.034` $\to$ **`0.028`** | `0.998` $\to$ **`0.999`** |
-| **MD17 Toluene** *(QM9 ZS $\to$ ID 90–100%)* | `H1` | `213.1` $\to$ `7.1` $\to$ **`5.6`** | `0.878` $\to$ `0.020` $\to$ **`0.013`** | `0.999` $\to$ **`1.000`** |
-| **MD17 Uracil** *(QM9 ZS $\to$ ID 90–100%)* | `H1` | `256.9` $\to$ `10.0` $\to$ **`5.9`** | `1.106` $\to$ `0.031` $\to$ **`0.019`** | `0.999` $\to$ **`1.000`** |
-| **ISO17 Unseen PBE Isomers** *(9 heavy, OOD)* | `H1` | `369.7` $\to$ `70.8` $\to$ **`61.4`** | `1.009` $\to$ `0.073` $\to$ **`0.062`** | `0.949` $\to$ **`0.951`** |
-| **MD17 Salicylic Acid** *(10 heavy, OOD)* | `H1` | `251.6` $\to$ `87.5` $\to$ **`54.6`** | `0.987` $\to$ `0.230` $\to$ **`0.169`** | `0.934` $\to$ **`0.963`** |
-| **MD17 Aspirin** *(13 heavy, OOD)* | `H1` | `303.6` $\to$ `102.1` $\to$ **`84.3`** | `1.035` $\to$ `0.229` $\to$ **`0.170`** | `0.931` $\to$ **`0.963`** |
-| **MD17 Azobenzene** *(14 heavy, OOD)* | `H1` | `337.9` $\to$ `173.6` $\to$ **`124.9`** | `1.091` $\to$ `0.404` $\to$ **`0.269`** | `0.864` $\to$ **`0.902`** |
-| **COMP6 Tripeptides** *(41–66 atoms, OOD)* | `H2` | `727.6` $\to$ `144.5` $\to$ **`57.4`** | `1.034` $\to$ `0.169` $\to$ **`0.109`** | `0.953` $\to$ **`0.971`** |
+### 3.2 Multi-Fidelity DFT Benchmark
 
-### 3.3 Gold-Standard `CCSD(T)/CBS` Extension (Head 3)
-- **Held-Out `ANI-1x CCSD(T)/CBS` (`DLPNO-CCSD(T)*/CBS`) Test Split (`3,766` conformations across `82` $\le 9$ heavy-atom formula groups unseen during `Head 3` `CCSD(T)` training):**  
-  **Test Energy MAE = `87.13 meV`** | **RMSE = `137.67 meV`** | **$R^2 = 0.99598$** *(808 total `CCSD(T)` stoichiometry groups; `30,694` train / `3,927` val / `3,766` test = `38,387` total; Best Val MAE `120.92 meV` at Epoch 198 during `[T]` training; note that because the frozen backbone was pretrained on $\le 9$ heavy-atom DFT datasets, a subset of these stoichiometries was previously seen under DFT on `Heads 0–2`, motivating the strictly cross-stage unseen `Aspirin CCSD` test below)*.
-- **Zero-Shot OOD `MD17 Aspirin CCSD` (`CCSD/cc-pVDZ`, `300` test frames, `21` atoms / `13` heavy atoms — 100% unseen across all stages & heads):**
+The following table compares the single-head QM9 model, the 3-head multi-fidelity model, and the FiLM model. Energy errors are in meV and force errors in eV/Å.
 
-| Active Head | Training Supervision | $\Delta E$ MAE [meV] | Pearson $r$ | Zero-Shot Force MAE [eV/Å] | Force Cosine Sim |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Head 0: B3LYP (QM9)** | Equilibrium Energy Only ($U_0$) | `254.46` | `0.4444` | `0.9082` | `0.4509` |
-| **Head 1: PBE+vdW** | DFT Energy + Forces | `114.20` | `0.8806` | `0.2857` | `0.9299` |
-| **Head 2: $\omega\text{B97X}$** | Hybrid-DFT Energy + Forces | `119.43` | `0.8969` | **`0.2022`** | **`0.9610`** |
-| **Head 3: `CCSD(T)/CBS`** | **Coupled-Cluster Energy Only** | **`109.78`** | **`0.8995`** | `0.2756` | `0.9271` |
+| Benchmark | Regime | Energy MAE: QM9 → MF → FiLM | Force MAE: QM9 → MF → FiLM |
+|---|---|---:|---:|
+| QM9 test | In-distribution | 7.79 → 13.04 → **11.73** | — |
+| MD17 Ethanol | In-distribution* | 150.8 → 8.7 → **6.9** | 0.910 → 0.021 → **0.016** |
+| MD17 Malonaldehyde | In-distribution* | 212.6 → 12.5 → **10.9** | 0.959 → 0.034 → **0.028** |
+| MD17 Toluene | In-distribution* | 213.1 → 7.1 → **5.6** | 0.878 → 0.020 → **0.013** |
+| MD17 Uracil | In-distribution* | 256.9 → 10.0 → **5.9** | 1.106 → 0.031 → **0.019** |
+| ISO17 | OOD | 369.7 → 70.8 → **61.4** | 1.009 → 0.073 → **0.062** |
+| MD17 Salicylic Acid | OOD | 251.6 → 87.5 → **54.6** | 0.987 → 0.230 → **0.169** |
+| MD17 Aspirin | OOD | 303.6 → 102.1 → **84.3** | 1.035 → 0.229 → **0.170** |
+| MD17 Azobenzene | OOD | 337.9 → 173.6 → **124.9** | 1.091 → 0.404 → **0.269** |
+| COMP6 Tripeptides | OOD | 727.6 → 144.5 → **57.4** | 1.034 → 0.169 → **0.109** |
 
-### 3.4 Live 3D Molecular Dynamics Validation (ASE + 2×2 Linked `py3Dmol`)
-- **Saved Widget Snapshot in Section 33.2 — Zero-Shot Nicotine ($\text{C}_{10}\text{H}_{14}\text{N}_2$, `26` atoms / `12` heavy atoms, High-Temp `NVT` @ `700 K`, `480` steps, `FixCom` attached before velocity init):** Equilibrium-trained `Head 0` (zero off-equilibrium force labels) diverges (`Mean T = 31,104.9 K`, `E_tot std = 5,676.52 meV/atom`), whereas `Head 1` (`mean T = 596.9 K`, `E_tot std = 26.09 meV/atom`), `Head 2` (`643.7 K`, `31.72 meV/atom`), and **`Head 3 (CCSD(T))` (`609.3 K`, `25.60 meV/atom`)** maintain stable covalent dynamics at `18.6–19.7 ms/step` (`21.2 ms/step` on `H0`).
-- **Additional Interactive Runs (Recorded in Interactive Section 33.2 Sessions):**
-  - **Zero-Shot Aspirin (`21` atoms, Microcanonical `NVE` @ `300 K` — True Energy Conservation Test):** Equilibrium-trained `Head 0` drifted (`1.25 meV/atom`) and dissociated a `-COOH` hydrogen, whereas `Head 1` (`0.05 meV/atom`), `Head 2` (`0.07 meV/atom`), and **`Head 3 (CCSD(T))` (`0.06 meV/atom`)** remained flat and energy-conserving.
-  - **Zero-Shot Fluoxetine / Prozac ($\text{C}_{17}\text{H}_{18}\text{F}_3\text{NO}$, `40` atoms, Canonical Langevin `NVT` @ `150 K`, `480` steps, `~16.4 ms/step`):** `Head 0` diverged immediately, while `Head 1` (`mean T = 134.0 K`), `Head 2` (`122.1 K`), and `Head 3` (`128.1 K`) preserved covalent topology (including $-\text{CF}_3$ bonds via zero-shot elemental transfer from QM9's `Head 0` backbone embedding, as `ANI-1x`/`MD17` contain strictly `H, C, N, O`; note that over a short `240 fs` startup window from a briefly pre-relaxed low-strain geometry [up to 20 BFGS steps on `Head 2`], `mean T` includes the initial $T_0 \to \frac{1}{2}T_0$ virial equipartition dip prior to full Langevin bath thermalization, and $E_{\mathrm{tot}}$ fluctuates naturally via canonical heat exchange).
+*For the four small MD17 molecules, the multi-fidelity and FiLM models are evaluated on held-out trajectory frames, while the QM9 model is evaluated zero-shot. The evaluation frames are therefore not identical.*
 
-### 3.5 Two-Stage Drug Conformer Screening Funnel (`Metoprolol`, 100 Candidates — Section 34)
-- **Zero-Shot Target:** **Metoprolol** ($\text{C}_{15}\text{H}_{25}\text{NO}_3$, `44` atoms / `19` heavy atoms — $>2\times$ our $\le 9$ heavy-atom training ceiling; `9` rotatable bonds, $3^9 = 19,683$ theoretical staggered rotamers).
-- **Speed & BFGS Convergence:** Relaxed all **100** `ETKDGv3` candidates with **`Head 2` ($\omega\text{B97X}$)** (`100/100` converged `< 0.05 eV/Å`, **mean `73.7` / max `500` BFGS steps**) in **`218.77 s`** (`~3.65 min`; `2.19 s`/conformer), then re-scored all 100 minima with **`Head 3` (`CCSD(T)/CBS`)** under pure `torch.no_grad()` energy-only inference in **`772.3 ms`** (`7.7 ms`/conformer).
-- **Cross-Fidelity Ranking Agreement:** **Pearson $r = 0.9016$**, **Spearman $\rho = 0.8759$**, **mean-centered inter-head MAE = `35.60 meV` (`0.82 kcal/mol`)** *(minimum-anchored spread `51.20 meV` / `1.18 kcal/mol`, max `126.17 meV`, reflecting a `+38.99 meV` reference shift from anchoring `H2` to `Conf #81` vs. `H3` to `Conf #65`)*, and **perfect `6 / 6` Top-6 overlap** (`14 / 20` Top-20) — narrowing 100 candidates down to a top-3 shortlist (`#1 Conf #65`, `#2 Conf #92`, `#3 Conf #81`; `H3` prefers `#65` over `H2`'s `#81` by `27.3 meV` / `0.63 kcal/mol`) ready for final *ab initio* `CCSD(T)` + solvation confirmation *(note: `pruneRmsThresh=0.20` prunes before BFGS so relaxed conformers can occasionally converge to identical or enantiomeric minima [e.g., `#18`/`#61` within `0.08–0.23 meV`], and `argsort(argsort)` breaks exact ties arbitrarily—harmless here since all 100 `float64` energies are strictly distinct)*.
+The larger OOD molecules (Salicylic Acid, Aspirin, Azobenzene, and COMP6 tripeptides) were not present in the training data. Their results demonstrate the improvement obtained through multi-fidelity training.
+
+### 3.3 CCSD(T)/CBS Extension
+
+The fourth prediction head is trained on CCSD(T)/CBS-level data.
+
+**Held-out ANI-1x CCSD(T)/CBS test set**
+
+- 3,766 test conformations from 82 formula groups.
+- Energy MAE: **87.13 meV**
+- Energy RMSE: **137.67 meV**
+- R²: **0.99598**
+
+**Zero-shot Aspirin CCSD test**
+
+The Aspirin test contains 300 configurations and 21 atoms. The molecule was not included in any training stage.
+
+| Active head | Energy MAE (meV) | Pearson r | Force MAE (eV/Å) | Force cosine similarity |
+|---|---:|---:|---:|---:|
+| Head 0: B3LYP | 254.46 | 0.4444 | 0.9082 | 0.4509 |
+| Head 1: PBE+vdW | 114.20 | 0.8806 | 0.2857 | 0.9299 |
+| Head 2: ωB97X | 119.43 | 0.8969 | **0.2022** | **0.9610** |
+| Head 3: CCSD(T)/CBS | **109.78** | **0.8995** | 0.2756 | 0.9271 |
+
+### 3.4 Molecular Dynamics Validation
+
+The models were tested in interactive ASE molecular dynamics simulations using a synchronized 2×2 py3Dmol viewer.
+
+**Nicotine: NVT, 700 K, 480 steps**
+
+The equilibrium-only Head 0 model became unstable, reaching a mean temperature of 31,104.9 K. The force-trained heads maintained stable molecular dynamics:
+
+| Head | Mean temperature | Total energy standard deviation |
+|---|---:|---:|
+| Head 1: PBE+vdW | 596.9 K | 26.09 meV/atom |
+| Head 2: ωB97X | 643.7 K | 31.72 meV/atom |
+| Head 3: CCSD(T)/CBS | 609.3 K | 25.60 meV/atom |
+
+**Additional interactive tests**
+
+- **Aspirin (NVE, 300 K):** Head 0 showed energy drift and bond dissociation. Heads 1–3 maintained stable energy conservation.
+- **Fluoxetine (NVT, 150 K):** Head 0 became unstable, while Heads 1–3 maintained the molecular structure.
+
+### 3.5 Drug Conformer Screening: Metoprolol
+
+A two-stage screening workflow was tested on 100 ETKDGv3 conformers of Metoprolol (44 atoms, 19 heavy atoms).
+
+1. **Geometry optimization:** Head 2 (ωB97X) relaxed all 100 conformers. All converged below 0.05 eV/Å in 218.77 seconds.
+2. **Energy re-ranking:** Head 3 (CCSD(T)/CBS) evaluated all 100 optimized conformers in 772.3 ms.
+
+**Ranking agreement:**
+- Pearson correlation: **0.9016**
+- Spearman correlation: **0.8759**
+- Top-6 overlap: **6/6**
+- Top-20 overlap: **14/20**
+
+The workflow reduces 100 initial conformers to a shortlist of three candidates for subsequent ab initio and solvation calculations.
 
 ---
 
