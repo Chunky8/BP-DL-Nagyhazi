@@ -3,8 +3,8 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bartekmate/BP-DL-Nagyhazi/blob/main/milestone_2_multifidelity_notebook_final_clean_v8.ipynb)
 
 **Course:** Deep Learning (`BMEVIMIAD04`) — Budapest University of Technology and Economics (BME VIK)  
-**Project Title (EN):** *Cartesian SO(3)-Equivariant Vector-Scalar Message Passing Neural Network for Quantum-Chemical Potential Energy Surfaces*  
-**Project Title (HU):** *Valós térbeli SO(3)-ekvivariáns vektor-skalár "message-passing" neurális hálózat ab initio potenciálisenergia-felületek közelítésére*
+**Project Title (EN):** *Cartesian O(3)-Equivariant Vector-Scalar Message Passing Neural Network for Quantum-Chemical Potential Energy Surfaces*  
+**Project Title (HU):** *Valós térbeli O(3)-ekvivariáns vektor-skalár "message-passing" neurális hálózat ab initio potenciálisenergia-felületek közelítésére*
 
 ---
 
@@ -28,17 +28,61 @@ In accordance with the course rules, we divided up the tasks using the following
 
 ---
 
-## 2. Project Overview and Notes
+## 2. Project Overview, Quickstart and Notes
 
 Approximating *ab initio* Quantum-Chemical Potential Energy Surfaces (PES) with Machine Learning Interatomic Potentials (MLIPs) accelerates energy and force prediction by five to seven orders of magnitude while preserving exact physical symmetries ($E(3)$ energy invariance, full $O(3)$ rotation/reflection force equivariance, $S_N$ permutation invariance, and size extensivity).
 
-In this project, we have implemented a **pure-PyTorch Cartesian $O(3)$-Equivariant Vector-Scalar GNN (PaiNN-inspired)** MLIP from scratch, and evaluated its performance.
+In this project, we have implemented a **pure-PyTorch Cartesian $O(3)$-Equivariant Vector-Scalar GNN (PaiNN-inspired)** MLIP from scratch, and evaluated its performance. 
+
+The contents of the notebook are:
+
+| Section | Purpose | Cell(s) | Execution |
+|---|---|---:|---|
+| 1. Theoretical foundations | Physical background, symmetries and network architecture | 2–6 | Read only |
+| 2. Environment configuration | Imports, package installation, random seeds and GPU configuration | 8 | Required |
+| 3. Dataset acquisition | Download and load QM9 dataset | 10 | Required |
+| 4. Exploratory data analysis | Molecular composition, atom counts and energy distributions | 12 | Visualization |
+| 5. Data preprocessing | Data splitting, OLS Atomref removal and target standardization | 14 | Required |
+| 6. Geometric feature engineering | Gaussian RBF, cosine cutoff and geometric representations | 16 | Required |
+| 7. DataLoader construction | Dataset class, sparse graph batching and atom-budget sampler | 18 | Required |
+| 8. Pipeline verification | DataLoader checks and O(3)/SO(3) geometric symmetry validation | 20 | Verification |
+| 9. Neural network architecture | Define Cartesian O(3)-equivariant vector–scalar GNN | 22 | Required |
+| 10. Model training | Single-head QM9 training, optimization and checkpointing | 24 | Essential – Learning |
+| 11. Model evaluation | Test-set evaluation, error diagnostics, plots and force differentiability | 26 | Evaluation / Visualization |
+| 11.1 Model exportation | Export trained model parameters and metadata | 28 | Essential – Export |
+| 12. OOD test: MD17 aspirin | Zero-shot generalization and force-alignment evaluation | 30 | Optional – Validation |
+| 12.1 Interpretation | Scientific interpretation of aspirin results | — | Read only |
+| 13. OOD test: ISO17 | Fixed-size non-equilibrium isomer generalization | 33 | Optional – Validation |
+| 13.1 Interpretation | ISO17 results and conclusions | — | Read only |
+| 14. OOD test: MD17 | Generalization across molecular sizes and rigidity | 36 | Optional – Validation |
+| 14.1 Interpretation | MD17 extrapolation results | — | Read only |
+| 15. OOD test: COMP6 | Tripeptide/macromolecular generalization | 39 | Optional – Validation |
+| 15.1 Interpretation | COMP6 results and conclusions | — | Read only |
+| 16. Milestone 2 summary | Overall architecture, results and scientific conclusions | 41 | Read only |
+
+The notebook can be divided into four execution stages:
+
+| Stage | Cells | Objective |
+|---|---|---|
+| A. Data preparation | 8, 10, 12, 14, 16, 18 | Initialize environment, acquire QM9, preprocess data and construct graph representations |
+| B. Model development and learning | 20, 22, 24 | Verify geometry, define the network and train the neural network |
+| C. Evaluation and exportation | 26, 28 | Evaluate test performance, generate diagnostic plots and export trained weights |
+| D. Generalization and validation | 30, 33, 36, 39 | Test the trained model on MD17, ISO17 and COMP6 datasets |
+
+For training and obtaining an exported model, execute the following cells:
+
+```text
+8 → 10 → 12 → 14 → 16 → 18 → 20 → 22 → 24 → 26 → 28
+```
+For additional out-of-distribution (OOD) validation, execute the following cells:
+
+```text
+30 → 33 → 36 → 39
+```
 
 While the central focus of the project remained the implementation and evaluation of the original equivariant MLIP (section 16.3), the project progressed through four successive generations, ultimately resulting in a unified four-head, FiLM-conditioned multi-fidelity force field covering three DFT functionals (B3LYP, PBE+vdW, and ωB97X) and coupled-cluster-level energies ($\mathrm{CCSD(T)/CBS}$).
-We further explored its capabilities through a synchronized $2\times2$ real-time 3D molecular dynamics simulator and a two-stage multi-fidelity drug conformer screening workflow throughout sections 17-35.
 
-Importantly, these extensions were not part of the original project objective. They were undertaken as additional developments to explore the scalability, versatility, and broader applicability of our initial architecture. 
-
+We further explored its capabilities through a synchronized $2\times2$ real-time 3D molecular dynamics simulator and a two-stage multi-fidelity drug conformer screening workflow throughout sections 17-35. These extensions were not part of the original project objective, and were undertaken as additional developments to explore the limits, versatility, and broader applicability of our initial architecture. For running instructions concerning muli-fidelity models, see `Section 5`.
 
 ### Key Architectural & Engineering Highlights
 
@@ -51,6 +95,7 @@ Importantly, these extensions were not part of the original project objective. T
 - **Two-Stage Multi-Fidelity Conformer Screening (Section 34):** Generates conformers using RDKit ETKDGv3, optimizes them with ASE BFGS using the $\omega$B97X head, and rapidly re-scores optimized minima using the CCSD(T)/CBS head.
 
 ---
+## 3. Performance 
 
 ### 3.1 QM9 Benchmark
 
