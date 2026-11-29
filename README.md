@@ -8,7 +8,7 @@
 
 ---
 
-## 1. Team Information & Role Rotation Matrix
+## 1. Team Information 
 
 | Team Name | **VisszafeléPropagálók** |
 | :--- | :--- |
@@ -16,7 +16,7 @@
 | **Member 2** | `Bartek Máté` — Neptun Code: `ECIP4D` |
 | **Member 3** | `Renczes Olivér` — Neptun Code: `A6JOD4` |
 
-In accordance with the course rules (each member covers at least 3 areas, and every member participates in task 3 or 4), the project responsibilities are distributed as follows:
+In accordance with the course rules, we divided up the tasks using the following table:
 
 | Task Area | Member 1 (`Árgyelán Zsolt`) | Member 2 (`Bartek Máté`) | Member 3 (`Renczes Olivér`) |
 | :--- | :---: | :---: | :---: |
@@ -28,16 +28,20 @@ In accordance with the course rules (each member covers at least 3 areas, and ev
 
 ---
 
-## 2. Project Overview
+## 2. Project Overview and Notes
 
 Approximating *ab initio* Quantum-Chemical Potential Energy Surfaces (PES) with Machine Learning Interatomic Potentials (MLIPs) accelerates energy and force prediction by five to seven orders of magnitude while preserving exact physical symmetries ($E(3)$ energy invariance, full $O(3)$ rotation/reflection force equivariance, $S_N$ permutation invariance, and size extensivity).
 
 In this project, we have implemented a **pure-PyTorch Cartesian $O(3)$-Equivariant Vector-Scalar GNN (PaiNN-inspired)** MLIP from scratch, and evaluated its performance.
 
-We have then progressively upgraded it across four generations into a unified **4-Head `FiLM`-Conditioned Multi-Fidelity Force Field** spanning three DFT functionals (**B3LYP**, **PBE+vdW**, **$\omega\text{B97X}$**) and gold-standard Coupled-Cluster theory (**`CCSD(T)/CBS`** via `ANI-1ccx` `DLPNO-CCSD(T)*/CBS`), coupled with a **real-time synchronized 2×2 3D Molecular Dynamics simulator** and a **two-stage multi-fidelity drug conformer screening funnel**.
+While the central focus of the project remained the implementation and evaluation of the original equivariant MLIP. the project progressed, we extended the initial implementation through four successive generations, ultimately developing a unified four-head, FiLM-conditioned multi-fidelity force field covering three DFT functionals (B3LYP, PBE+vdW, and (\omega)B97X) and Coupled-Cluster-level energies ((\mathrm{CCSD(T)/CBS})). We further explored its capabilities through a synchronized 2×2 real-time 3D molecular dynamics simulator and a two-stage multi-fidelity drug conformer screening workflow.
+
+Importantly, these extensions were not part of the original project objective. They were undertaken as additional developments to explore the scalability, versatility, and broader applicability of our initial architecture. 
+
 
 ### Key Architectural & Engineering Highlights
-- **Coupled Vector–Scalar Equivariant Message Passing:** Each atom maintains invariant scalar channels ($\mathbf{s}_i \in \mathbb{R}^{128}$) and $O(3)$-equivariant 3D Cartesian polar-vector channels ($\vec{\mathbf{v}}_i \in \mathbb{R}^{128 \times 3}$). Contracting channel-projected vectors via $\langle \mathbf{U}\vec{\mathbf{v}}_i, \mathbf{V}\vec{\mathbf{v}}_i \rangle_{\mathbb{R}^3}$ resolves 3-body bond angles ($\cos\theta_{jik}$ at message-passing layer $t = 1$) and multi-hop 4-body dihedral cosines (layers $t \ge 2$) in strictly linear $\mathcal{O}(N\bar{k})$ edge complexity.
+
+- **Coupled Vector–Scalar Equivariant Message Passing:** Each atom maintains invariant scalar channels ($\mathbf{s}_i \in \mathbb{R}^{128}$) and $O(3)$-equivariant 3D Cartesian polar-vector channels ($\vec{\mathbf{v}}_i \in \mathbb{R}^{128 \times 3}$). Contracting channel-projected vectors via $\langle \mathbf{U}\vec{\mathbf{v}}_i, \mathbf{V}\vec{\mathbf{v}}_i \rangle_{\mathbb{R}^3}$ resolves 3-body bond angles ($\cos\theta_{jik}$ at message-passing layer $t = 1$) and multi-hop 4-body dihedral cosines (layers $t \geq 2$) with strictly linear $\mathcal{O}(N\bar{k})$ edge complexity.
 - **Exact $C^1$ PES Cutoff Continuity ($C^0$ Conservative Forces) & Coordination Normalization:** Uses **bias-free radial filter projections** (`bias=False`) modulated by $K = 32$ trainable physical-range Gaussian RBFs on $[0.70, 5.00]\text{ Å}$ with a Behler–Parrinello cosine cutoff envelope (guaranteeing $C^1$-smooth energies and $C^0$-continuous conservative forces across $r_c = 5.0\text{ Å}$), $1/\sqrt{\bar{k}}$ ($\bar{k} = 16$) degree normalization, multi-scale layerwise readouts across all $L = 4$ blocks, and per-element affine calibration.
 - **Leak-Free `float64` Empirical OLS Baseline (`Atomref`) Removal & Standardization:** Fitting a zero-intercept Ordinary Least Squares stoichiometric model strictly on each training split via `torch.linalg.lstsq` compresses the QM9 $U_0$ ($E_{\mathrm{BO}} + E_{\mathrm{ZPVE}}$) target standard deviation from **$1,085.8\text{ eV} \to 1.10\text{ eV}$** ($\sim 1,000\times$ standard-deviation reduction; $\sim 10^6\times$ variance reduction; OLS baseline MAE = `867.95 meV`). Each fidelity head predicts a strictly atomwise-additive standardized residual $\hat{y}_{\mathrm{std}}^{(m)}$ unstandardized via $\hat{\Delta E}^{(m)} = \sigma_{\mathrm{res}}^{(m)} \hat{y}_{\mathrm{std}}^{(m)} + \mu_{\mathrm{res}}^{(m)}$ (note: the small per-molecule constant $\mu_{\mathrm{res}}^{(m)}$, e.g. `+2.8 meV` on QM9, cancels identically in forces $-\nabla_{\mathbf{R}}\hat{E}^{(m)}$ and relative conformational energies).
 - **Per-Layer Zero-Initialized Residual `FiLM` Conditioning (3-Head `FiLM` + `ANI-1x`):** Modulates *only* rotation/reflection-invariant scalar features $\mathbf{s}_i^{(t)} \leftarrow (1 + \Delta\boldsymbol{\gamma}_m^{(t)}) \odot \mathbf{s}_i^{(t)} + \boldsymbol{\beta}_m^{(t)}$ per fidelity $m$ across message-passing layers $t \in \{1, \dots, L\}$ inside the shared backbone (`+3,072` `FiLM` parameters over the `876,204`-parameter 3-head model $\to$ `879,276` total parameters, with `776,256` shared backbone parameters = `88.3%`), preserving exact $O(3)$ equivariance while letting a single shared representation adapt cleanly to different quantum-chemical levels of theory.
@@ -47,8 +51,9 @@ We have then progressively upgraded it across four generations into a unified **
 
 ---
 
-## 3. Experimental Results Summary
+## 3. Results Summary
 
+* Technical notes: *
 *All held-out test metrics, OOD benchmarks, Nicotine `NVT` MD, and Metoprolol 100-conformer screening results below were produced under strict deterministic CUDA execution (`torch.use_deterministic_algorithms(True)`) with exact IEEE `float32` precision (`allow_tf32 = False`) and are directly reproduced in `[L]` Load mode. Historical training-epoch milestones (e.g., `7.52 meV` Val at Ep 189, `12.67 meV` Stage-1/2 Val, `FiLM` Ep 255/275, `CCSD(T)` `120.92 meV` Val at Ep 198/223) and the two additional interactive Section 33.2 MD runs (Aspirin `NVE`, Fluoxetine `NVT`) were recorded during the original `[T]` training and interactive sessions.*
 
 ### 3.1 In-Distribution QM9 Benchmark (`104,664` Train / `13,083` Val / `13,084` Test)
@@ -105,13 +110,13 @@ All large-molecule OOD benchmarks (`Salicylic Acid` 10 heavy, `Aspirin` 13 heavy
 
 | File Name | Description |
 | :--- | :--- |
-| `milestone_2_multifidelity_notebook_final_clean_v8.ipynb` | **Main Complete Jupyter Notebook (Sections 1–35).** Self-contained theory, deterministic IEEE `float32` setup, automated QM9/MD17/ISO17/COMP6/ANI-1x pipelines, Single-Head QM9 $\to$ 3-Head MF $\to$ FiLM + ANI-1x $\to$ 4-Head CCSD(T)/CBS progression, shared interactive `[L] Load / [T] Train` checkpointing, local browser `.pt` downloads, 12 numbered publication figures (including the 4-generation visual synthesis in Section 32) plus the live 4-head MD diagnostic plot, the synchronized 2×2 Live 3D Neural MD simulator (Section 33), the `Head 2` $\to$ `Head 3` Metoprolol 100-conformer screening workflow (Section 34), and the final theoretical synthesis, physical limitations & consolidated references chapter (Section 35). |
-| `1_equivariant_mlip.pt` | Pretrained Single-Head QM9 model bundle (`7.79 meV` Test MAE, `3.12 MB`). |
-| `2_multifidelity_equivariant_mlip.pt` | Pretrained 3-Head Multi-Fidelity bundle (`3.39 MB`). |
-| `3_film_multifidelity_mlip.pt` | Pretrained `FiLM` 3-Head Multi-Fidelity bundle (`3.40 MB`). |
-| `4_ccsd_4head_mlip.pt` | Pretrained 4-Head Gold-Standard `CCSD(T)/CBS` bundle (`3.53 MB`, includes all 4 fidelity normalization tables). |
-| `beszamolo.tex` / `beszamolo.pdf` | **Academic Project Report.** Formatted in two-column IEEE/NeurIPS academic style. |
-| `README_milestone_2_final_clean_v8.md` | **Repository Documentation.** Team details, architecture, verified results, and reproduction instructions. |
+| `milestone_2_multifidelity_notebook_final.ipynb` | **Main Complete Jupyter Notebook (Sections 1–35).** Self-contained theory, deterministic IEEE `float32` setup, automated QM9/MD17/ISO17/COMP6/ANI-1x pipelines, Single-Head QM9 $\to$ 3-Head MF $\to$ FiLM + ANI-1x $\to$ 4-Head CCSD(T)/CBS progression, shared interactive `[L] Load / [T] Train` checkpointing, local browser `.pt` downloads, 12 numbered publication figures (including the 4-generation visual synthesis in Section 32) plus the live 4-head MD diagnostic plot, the synchronized 2×2 Live 3D Neural MD simulator (Section 33), the `Head 2` $\to$ `Head 3` Metoprolol 100-conformer screening workflow (Section 34), and the final theoretical synthesis, physical limitations & consolidated references chapter (Section 35). |
+| `pretrained_models/1_equivariant_mlip.pt` | Pretrained Single-Head QM9 model bundle (`7.79 meV` Test MAE, `3.12 MB`). |
+| `pretrained_models/2_multifidelity_equivariant_mlip.pt` | Pretrained 3-Head Multi-Fidelity bundle (`3.39 MB`). |
+| `pretrained_models/3_film_multifidelity_mlip.pt` | Pretrained `FiLM` 3-Head Multi-Fidelity bundle (`3.40 MB`). (work in progress) |
+| `pretrained_models/4_ccsd_4head_mlip.pt` | Pretrained 4-Head Gold-Standard `CCSD(T)/CBS` bundle (`3.53 MB`, includes all 4 fidelity normalization tables). (work in progress)|
+| `beszamolo.tex` / `beszamolo.pdf` | **Academic Project Report.** Formatted in two-column IEEE/NeurIPS academic style. (work in progress) |
+| `README_.md` | **Repository Documentation.** Team details, architecture, verified results, and reproduction instructions. (this document)|
 
 ---
 
