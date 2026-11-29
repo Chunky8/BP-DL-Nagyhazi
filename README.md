@@ -34,7 +34,8 @@ Approximating *ab initio* Quantum-Chemical Potential Energy Surfaces (PES) with 
 
 In this project, we have implemented a **pure-PyTorch Cartesian $O(3)$-Equivariant Vector-Scalar GNN (PaiNN-inspired)** MLIP from scratch, and evaluated its performance.
 
-While the central focus of the project remained the implementation and evaluation of the original equivariant MLIP. the project progressed, we extended the initial implementation through four successive generations, ultimately developing a unified four-head, FiLM-conditioned multi-fidelity force field covering three DFT functionals (B3LYP, PBE+vdW, and (\omega)B97X) and Coupled-Cluster-level energies ((\mathrm{CCSD(T)/CBS})). We further explored its capabilities through a synchronized 2×2 real-time 3D molecular dynamics simulator and a two-stage multi-fidelity drug conformer screening workflow.
+While the central focus of the project remained the implementation and evaluation of the original equivariant MLIP, the project progressed through four successive generations, ultimately resulting in a unified four-head, FiLM-conditioned multi-fidelity force field covering three DFT functionals (B3LYP, PBE+vdW, and $\omega$B97X) and coupled-cluster-level energies ($\mathrm{CCSD(T)/CBS}$).
+We further explored its capabilities through a synchronized $2\times2$ real-time 3D molecular dynamics simulator and a two-stage multi-fidelity drug conformer screening workflow.
 
 Importantly, these extensions were not part of the original project objective. They were undertaken as additional developments to explore the scalability, versatility, and broader applicability of our initial architecture. 
 
