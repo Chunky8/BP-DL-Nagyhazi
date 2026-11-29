@@ -176,7 +176,7 @@ Ensure Python $\ge 3.10$ is installed, then install dependencies and launch Jupy
 
 ```bash
 pip install torch torch_geometric ase h5py gdown matplotlib numpy py3Dmol rdkit jupyter
-jupyter notebook "milestone_2_multifidelity_notebook_final_clean_v8.ipynb"
+jupyter notebook "milestone_2_multifidelity_notebook.ipynb"
 ```
 
 ---
