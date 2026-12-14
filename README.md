@@ -2,12 +2,13 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bartekmate/BP-DL-Nagyhazi/blob/main/milestone_2_multifidelity_notebook.ipynb)
 
-**Course:** Deep Learning a gyakorlatban Python és LUA alapon (`BMEVITMAV45`) — Budapest University of Technology and Economics (BME VIK) - "megajánlott jegyért"
+**Course:** Deep Learning a gyakorlatban Python és LUA alapon (`BMEVITMAV45`) — Budapest University of Technology and Economics (BME VIK)
 
 **Project Title (EN):** *Cartesian O(3)-Equivariant Vector-Scalar Message Passing Neural Network for Quantum-Chemical Potential Energy Surfaces*  
 
 **Project Title (HU):** *Valós térbeli O(3)-ekvivariáns vektor-skalár "message-passing" neurális hálózat ab initio potenciálisenergia-felületek közelítésére*
 
+This project has been finalized. ("Aláírásért" és "Megajánlott jegyért") 
 ---
 
 ## 1. Team Information
@@ -197,12 +198,13 @@ The workflow reduces 100 initial conformers to a shortlist of three candidates f
 
 | File Name | Description |
 | :--- | :--- |
-| `milestone_2_multifidelity_notebook.ipynb` | **Main Complete Jupyter Notebook (Sections 1–35).** Self-contained theory, deterministic IEEE `float32` setup, automated QM9/MD17/ISO17/COMP6/ANI-1x pipelines, Single-Head QM9 $\to$ 3-Head MF $\to$ FiLM + ANI-1x $\to$ 4-Head CCSD(T)/CBS progression, shared interactive `[L] Load / [T] Train` checkpointing, local browser `.pt` downloads, 12 numbered publication figures (including the 4-generation visual synthesis in Section 32) plus the live 4-head MD diagnostic plot, the synchronized 2×2 Live 3D Neural MD simulator (Section 33), the `Head 2` $\to$ `Head 3` Metoprolol 100-conformer screening workflow (Section 34), and the final theoretical synthesis, physical limitations & consolidated references chapter (Section 35). |
+| `MLIP_project_notebook.ipynb` | **Main Complete Jupyter Notebook (Sections 1–35).** Self-contained theory, deterministic IEEE `float32` setup, automated QM9/MD17/ISO17/COMP6/ANI-1x pipelines, Single-Head QM9 $\to$ 3-Head MF $\to$ FiLM + ANI-1x $\to$ 4-Head CCSD(T)/CBS progression, shared interactive `[L] Load / [T] Train` checkpointing, local browser `.pt` downloads, 12 numbered publication figures (including the 4-generation visual synthesis in Section 32) plus the live 4-head MD diagnostic plot, the synchronized 2×2 Live 3D Neural MD simulator (Section 33), the `Head 2` $\to$ `Head 3` Metoprolol 100-conformer screening workflow (Section 34), and the final theoretical synthesis, physical limitations & consolidated references chapter (Section 35). |
 | `pretrained_models/1_equivariant_mlip.pt` | Pretrained Single-Head QM9 model bundle (`7.79 meV` Test MAE, `3.12 MB`). |
 | `pretrained_models/2_multifidelity_equivariant_mlip.pt` | Pretrained 3-Head Multi-Fidelity bundle (`3.39 MB`). |
 | `pretrained_models/3_film_multifidelity_mlip.pt` | Pretrained `FiLM` 3-Head Multi-Fidelity bundle (`3.40 MB`). |
 | `pretrained_models/4_ccsd_4head_mlip.pt` | Pretrained 4-Head Gold-Standard `CCSD(T)/CBS` bundle (`3.53 MB`, includes all 4 fidelity normalization tables). |
-| `Renczes_Argyelan_Bartek_MLIP_report2.pdf` | **Academic Project Report.** Formatted in two-column IEEE academic style. |
+| `MLIP_project_report_végleges_megajánlott_jegyért.pdf` | **Academic Project Report.** Formatted in two-column IEEE academic style. |
+| `MLIP_project_generative_AI_statement.pdf` | **Statement about the use of generative AI** As specified by the course requirements|
 | `README.md` | **Repository Documentation.** Team details, architecture, verified results, and reproduction instructions (this document). |
 
 ---
