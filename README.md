@@ -2,7 +2,7 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bartekmate/BP-DL-Nagyhazi/blob/main/milestone_2_multifidelity_notebook.ipynb)
 
-**Course:** Deep Learning (`BMEVIMIAD04`) — Budapest University of Technology and Economics (BME VIK) - "megajánlott jegyért"
+**Course:** Deep Learning a gyakorlatban Python és LUA alapon (`BMEVITMAV45`) — Budapest University of Technology and Economics (BME VIK) - "megajánlott jegyért"
 
 **Project Title (EN):** *Cartesian O(3)-Equivariant Vector-Scalar Message Passing Neural Network for Quantum-Chemical Potential Energy Surfaces*  
 
