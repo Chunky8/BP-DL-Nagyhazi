@@ -8,7 +8,7 @@
 
 **Project Title (HU):** *Valós térbeli O(3)-ekvivariáns vektor-skalár "message-passing" neurális hálózat ab initio potenciálisenergia-felületek közelítésére*
 
-This project has been finalized. ("Aláírásért" és "Megajánlott jegyért") 
+This project has been finalized, and is submitted for an offered grade ("Megajánlott jegyért") 
 ---
 
 ## 1. Team Information
