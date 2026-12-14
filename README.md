@@ -1,6 +1,6 @@
 # Cartesian $O(3)$-Equivariant Vector-Scalar & 4-Head Multi-Fidelity MLIP (`B3LYP` / `PBE+vdW` / `wB97X` / `CCSD(T)/CBS`)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bartekmate/BP-DL-Nagyhazi/blob/main/milestone_2_multifidelity_notebook_final_clean_v8.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bartekmate/BP-DL-Nagyhazi/blob/main/milestone_2_multifidelity_notebook.ipynb)
 
 **Course:** Deep Learning (`BMEVIMIAD04`) — Budapest University of Technology and Economics (BME VIK)  
 **Project Title (EN):** *Cartesian O(3)-Equivariant Vector-Scalar Message Passing Neural Network for Quantum-Chemical Potential Energy Surfaces*  
@@ -8,7 +8,7 @@
 
 ---
 
-## 1. Team Information 
+## 1. Team Information
 
 | Team Name | **VisszafeléPropagálók** |
 | :--- | :--- |
@@ -20,7 +20,7 @@ In accordance with the course rules, we divided up the tasks using the following
 
 | Task Area | Member 1 (`Árgyelán Zsolt`) | Member 2 (`Bartek Máté`) | Member 3 (`Renczes Olivér`) |
 | :--- | :---: | :---: | :---: |
-| **1. Literature Review & Quantum-Chemical Theory** | — | X | X |
+| **1. Literature Review & Quantum-Chemical Theory** | — | X | — |
 | **2. Data Acquisition, Cleaning & Equivariant Graph Preprocessing** | X | X | X |
 | **3. Neural Network Architecture & Training Pipeline** | X | X | X |
 | **4. Hyperparameter Optimization, Evaluation & Testing** | X | X | X |
@@ -32,9 +32,9 @@ In accordance with the course rules, we divided up the tasks using the following
 
 Approximating *ab initio* Quantum-Chemical Potential Energy Surfaces (PES) with Machine Learning Interatomic Potentials (MLIPs) accelerates energy and force prediction by five to seven orders of magnitude while preserving exact physical symmetries ($E(3)$ energy invariance, full $O(3)$ rotation/reflection force equivariance, $S_N$ permutation invariance, and size extensivity).
 
-In this project, we have implemented a **pure-PyTorch Cartesian $O(3)$-Equivariant Vector-Scalar GNN (PaiNN-inspired)** MLIP from scratch, and evaluated its performance. 
+In this project, we have implemented a **pure-PyTorch Cartesian $O(3)$-Equivariant Vector-Scalar GNN (PaiNN-inspired)** MLIP from scratch, and evaluated its performance.
 
-The contents of the notebook are:
+The contents of the notebook are *(0-indexed cell numbers)*:
 
 | Section | Purpose | Cell(s) | Execution |
 |---|---|---:|---|
@@ -60,7 +60,7 @@ The contents of the notebook are:
 | 15.1 Interpretation | COMP6 results and conclusions | — | Read only |
 | 16. Milestone 2 summary | Overall architecture, results and scientific conclusions | 41 | Read only |
 
-The notebook can be divided into four execution stages:
+The notebook can be divided into four execution stages *(0-indexed cell numbers)*:
 
 | Stage | Cells | Objective |
 |---|---|---|
@@ -80,9 +80,9 @@ For additional out-of-distribution (OOD) validation, execute the following cells
 30 → 33 → 36 → 39
 ```
 
-While the central focus of the project remained the implementation and evaluation of the original equivariant MLIP (section 16.3), the project progressed through four successive generations, ultimately resulting in a unified four-head, FiLM-conditioned multi-fidelity force field covering three DFT functionals (B3LYP, PBE+vdW, and ωB97X) and coupled-cluster-level energies ($\mathrm{CCSD(T)/CBS}$).
+While the central focus of the project remained the implementation and evaluation of the original equivariant MLIP (Section 16.3), the project progressed through four successive generations, ultimately resulting in a unified four-head, FiLM-conditioned multi-fidelity force field covering three DFT functionals (B3LYP, PBE+vdW, and $\omega$B97X) and coupled-cluster-level energies ($\mathrm{CCSD(T)/CBS}$).
 
-We further explored its capabilities through a synchronized $2\times2$ real-time 3D molecular dynamics simulator and a two-stage multi-fidelity drug conformer screening workflow throughout sections 17-35. These extensions were not part of the original project objective, and were undertaken as additional developments to explore the limits, versatility, and broader applicability of our initial architecture. For running instructions concerning muli-fidelity models, see `Section 5`.
+We further explored its capabilities through a synchronized $2\times2$ real-time 3D molecular dynamics simulator and a two-stage multi-fidelity drug conformer screening workflow throughout Sections 17–35. These extensions were not part of the original project objective, and were undertaken as additional developments to explore the limits, versatility, and broader applicability of our initial architecture. For running instructions concerning multi-fidelity models, see `Section 5`.
 
 ### Key Architectural & Engineering Highlights
 
@@ -95,7 +95,8 @@ We further explored its capabilities through a synchronized $2\times2$ real-time
 - **Two-Stage Multi-Fidelity Conformer Screening (Section 34):** Generates conformers using RDKit ETKDGv3, optimizes them with ASE BFGS using the $\omega$B97X head, and rapidly re-scores optimized minima using the CCSD(T)/CBS head.
 
 ---
-## 3. Performance 
+
+## 3. Performance
 
 ### 3.1 QM9 Benchmark
 
@@ -194,13 +195,13 @@ The workflow reduces 100 initial conformers to a shortlist of three candidates f
 
 | File Name | Description |
 | :--- | :--- |
-| `milestone_2_multifidelity_notebook_final.ipynb` | **Main Complete Jupyter Notebook (Sections 1–35).** Self-contained theory, deterministic IEEE `float32` setup, automated QM9/MD17/ISO17/COMP6/ANI-1x pipelines, Single-Head QM9 $\to$ 3-Head MF $\to$ FiLM + ANI-1x $\to$ 4-Head CCSD(T)/CBS progression, shared interactive `[L] Load / [T] Train` checkpointing, local browser `.pt` downloads, 12 numbered publication figures (including the 4-generation visual synthesis in Section 32) plus the live 4-head MD diagnostic plot, the synchronized 2×2 Live 3D Neural MD simulator (Section 33), the `Head 2` $\to$ `Head 3` Metoprolol 100-conformer screening workflow (Section 34), and the final theoretical synthesis, physical limitations & consolidated references chapter (Section 35). |
+| `milestone_2_multifidelity_notebook.ipynb` | **Main Complete Jupyter Notebook (Sections 1–35).** Self-contained theory, deterministic IEEE `float32` setup, automated QM9/MD17/ISO17/COMP6/ANI-1x pipelines, Single-Head QM9 $\to$ 3-Head MF $\to$ FiLM + ANI-1x $\to$ 4-Head CCSD(T)/CBS progression, shared interactive `[L] Load / [T] Train` checkpointing, local browser `.pt` downloads, 12 numbered publication figures (including the 4-generation visual synthesis in Section 32) plus the live 4-head MD diagnostic plot, the synchronized 2×2 Live 3D Neural MD simulator (Section 33), the `Head 2` $\to$ `Head 3` Metoprolol 100-conformer screening workflow (Section 34), and the final theoretical synthesis, physical limitations & consolidated references chapter (Section 35). |
 | `pretrained_models/1_equivariant_mlip.pt` | Pretrained Single-Head QM9 model bundle (`7.79 meV` Test MAE, `3.12 MB`). |
 | `pretrained_models/2_multifidelity_equivariant_mlip.pt` | Pretrained 3-Head Multi-Fidelity bundle (`3.39 MB`). |
-| `pretrained_models/3_film_multifidelity_mlip.pt` | Pretrained `FiLM` 3-Head Multi-Fidelity bundle (`3.40 MB`). (work in progress) |
-| `pretrained_models/4_ccsd_4head_mlip.pt` | Pretrained 4-Head Gold-Standard `CCSD(T)/CBS` bundle (`3.53 MB`, includes all 4 fidelity normalization tables). (work in progress)|
-| `beszamolo.tex` / `beszamolo.pdf` | **Academic Project Report.** Formatted in two-column IEEE/NeurIPS academic style. (work in progress) |
-| `README_.md` | **Repository Documentation.** Team details, architecture, verified results, and reproduction instructions. (this document)|
+| `pretrained_models/3_film_multifidelity_mlip.pt` | Pretrained `FiLM` 3-Head Multi-Fidelity bundle (`3.40 MB`). |
+| `pretrained_models/4_ccsd_4head_mlip.pt` | Pretrained 4-Head Gold-Standard `CCSD(T)/CBS` bundle (`3.53 MB`, includes all 4 fidelity normalization tables). |
+| `Renczes_Argyelan_Bartek_MLIP_report2.pdf` | **Academic Project Report.** Formatted in two-column IEEE academic style. |
+| `README.md` | **Repository Documentation.** Team details, architecture, verified results, and reproduction instructions (this document). |
 
 ---
 
@@ -208,7 +209,10 @@ The workflow reduces 100 initial conformers to a shortlist of three candidates f
 
 ### Option A: 1-Click Execution in Google Colab (Recommended — L4 / T4 GPU)
 1. Click the **`Open in Colab`** badge at the top and select a GPU runtime (**L4** recommended for fresh training; **T4** works for pretrained evaluation, live 3D MD, and conformer screening).
-2. *(Optional shortcut for pretrained `.pt` checkpoints)*: Opening directly via the Colab badge loads only the `.ipynb` file into `/content/`. To avoid manually uploading the four `.pt` bundles when prompted, either upload `1_equivariant_mlip.pt`–`4_ccsd_4head_mlip.pt` to `/content/` beforehand or clone the repository in a scratch cell (`!git clone https://github.com/bartekmate/BP-DL-Nagyhazi.git && cp BP-DL-Nagyhazi/*.pt .`).
+2. *(Optional shortcut for pretrained `.pt` checkpoints)*: Opening directly via the Colab badge loads only the `.ipynb` file into `/content/`. To avoid manually uploading the four `.pt` bundles from `pretrained_models/` when prompted, either upload `1_equivariant_mlip.pt`–`4_ccsd_4head_mlip.pt` to `/content/` beforehand or clone the repository in a scratch cell:
+   ```bash
+   !git clone https://github.com/bartekmate/BP-DL-Nagyhazi.git && cp BP-DL-Nagyhazi/pretrained_models/*.pt .
+   ```
 3. Select **Runtime $\rightarrow$ Run all**.
 4. The notebook automatically installs `torch_geometric`, `ase`, `h5py`, `gdown`, `py3Dmol`, and `rdkit` if missing, configures strict deterministic CUDA execution (`torch.use_deterministic_algorithms(True)`, `allow_tf32 = False`) for exact IEEE `float32` reproducibility across T4/L4/A100 GPUs, and prompts you at each model stage:
    - Enter **`L`** to load/upload a saved `.pt` bundle and **skip training**. *(Note: Sections 23 & 28 still stream `ani1x-release.h5` [`~5.2 GiB / 5.59 GB`] via `gdown` to construct the held-out validation/test splits; if Google Drive's public download quota is temporarily exceeded, place/mount `ani1x-release.h5` at `/content/drive/MyDrive/ani1x-release.h5` and the notebook will detect it automatically.)*
@@ -223,6 +227,8 @@ Ensure Python $\ge 3.10$ is installed, then install dependencies and launch Jupy
 pip install torch torch_geometric ase h5py gdown matplotlib numpy py3Dmol rdkit jupyter
 jupyter notebook "milestone_2_multifidelity_notebook.ipynb"
 ```
+
+*(When running locally from the cloned repository, copy `pretrained_models/*.pt` into the repository root directory before choosing `[L] Load`, or enter `pretrained_models/<filename>.pt` at the interactive prompt.)*
 
 ---
 
